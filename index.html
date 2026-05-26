@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Real-time weather dashboard — search any city, get live conditions, humidity, wind speed and a 5-day forecast." />
+
+  <title>Skycast — Weather Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:ital,wght@0,300;0,400;0,600;0,700;1,300&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+<div class="page">
+
+  <header class="site-head" role="banner">
+    <div class="logo-wrap">
+      <h1 class="logo">Sky<span>cast</span></h1>
+      <p class="logo-sub">Real-time weather dashboard</p>
+    </div>
+
+    <div class="live-badge" role="status" aria-live="polite">
+      <span class="live-dot" aria-hidden="true"></span>
+      Live data
+    </div>
+  </header>
+
+  <section class="search-section" aria-label="City search">
+
+    <div class="search-wrap">
+      <label for="city-input" class="sr-only">Search city</label>
+
+      <input
+        type="text"
+        id="city-input"
+        class="city-input"
+        placeholder="Search any city — e.g. Tokyo, Lagos, Berlin…"
+        autocomplete="off"
+        aria-label="City name"
+        maxlength="80"
+      />
+
+      <button class="search-btn" id="search-btn" aria-label="Get weather">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+
+        <span>Search</span>
+      </button>
+    </div>
+
+    <div class="quick-cities" role="group" aria-label="Quick city shortcuts">
+      <button class="quick-chip" data-city="Mumbai">Mumbai</button>
+      <button class="quick-chip" data-city="Bangalore">Bangalore</button>
+      <button class="quick-chip" data-city="Delhi">Delhi</button>
+      <button class="quick-chip" data-city="London">London</button>
+      <button class="quick-chip" data-city="New York">New York</button>
+      <button class="quick-chip" data-city="Tokyo">Tokyo</button>
+      <button class="quick-chip" data-city="Dubai">Dubai</button>
+    </div>
+
+  </section>
+
+  <main id="main-content" aria-live="polite" aria-atomic="true">
+
+    <div class="state-box" id="state-prompt" role="status">
+      <span class="state-icon" aria-hidden="true">🌍</span>
+
+      <p class="state-title">Search a city to get started</p>
+
+      <p class="state-sub">
+        Type any city name above or pick a quick shortcut
+      </p>
+    </div>
+
+    <div
+      class="state-box"
+      id="state-loading"
+      style="display:none"
+      role="status"
+      aria-label="Loading weather data"
+    >
+      <div class="loader" aria-hidden="true"></div>
+
+      <p class="state-title">Fetching weather…</p>
+    </div>
+
+    <div
+      class="state-box error"
+      id="state-error"
+      style="display:none"
+      role="alert"
+    >
+      <span class="state-icon" aria-hidden="true">⚠</span>
+
+      <p class="state-title" id="error-title">
+        Something went wrong
+      </p>
+
+      <p class="state-sub" id="error-msg">
+        Please try again.
+      </p>
+    </div>
+
+    <div id="weather-output" aria-label="Weather results">
+
+      <div class="weather-grid" role="region" aria-label="Current conditions">
+
+        <div class="w-card hero">
+
+          <div>
+            <p class="city-name" id="w-city">—</p>
+
+            <p class="city-country" id="w-country">—</p>
+
+            <p class="weather-desc" id="w-desc">—</p>
+
+            <p class="feels-like" id="w-feels">
+              Feels like —
+            </p>
+          </div>
+
+          <div class="temp-display">
+            <div class="temp-big">
+              <span id="w-temp">—</span>
+              <span class="temp-unit">°C</span>
+            </div>
+
+            <p class="temp-range" id="w-range">
+              H: — L: —
+            </p>
+          </div>
+
+        </div>
+
+        <div class="w-card icon-card" aria-hidden="true">
+          <span class="weather-icon-big" id="w-icon">🌡</span>
+
+          <span class="icon-label" id="w-icon-label">
+            Weather
+          </span>
+        </div>
+
+        <div class="w-card metric" role="group" aria-label="Humidity">
+          <span class="metric-label">Humidity</span>
+
+          <span class="metric-value" id="w-humidity">—%</span>
+
+          <div class="metric-bar-track">
+            <div
+              class="metric-bar-fill bar-blue"
+              id="bar-humidity"
+              style="width:0%"
+            ></div>
+          </div>
+        </div>
+
+        <div class="w-card metric" role="group" aria-label="Wind speed">
+          <span class="metric-label">Wind Speed</span>
+
+          <span class="metric-value" id="w-wind">—</span>
+
+          <div class="metric-bar-track">
+            <div
+              class="metric-bar-fill bar-cyan"
+              id="bar-wind"
+              style="width:0%"
+            ></div>
+          </div>
+        </div>
+
+        <div class="w-card metric" role="group" aria-label="Visibility">
+          <span class="metric-label">Visibility</span>
+
+          <span class="metric-value" id="w-visibility">—</span>
+
+          <div class="metric-bar-track">
+            <div
+              class="metric-bar-fill bar-amber"
+              id="bar-visibility"
+              style="width:0%"
+            ></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div
+        class="forecast-grid"
+        id="forecast-grid"
+        role="region"
+        aria-label="5-day forecast"
+      ></div>
+
+      <div
+        class="extra-grid"
+        role="region"
+        aria-label="Additional weather details"
+      >
+
+        <div class="ex-card">
+          <span class="ex-icon" aria-hidden="true">🌅</span>
+
+          <div class="ex-body">
+            <span class="ex-label">Sunrise</span>
+            <span class="ex-value" id="w-sunrise">—</span>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <span class="ex-icon" aria-hidden="true">🌇</span>
+
+          <div class="ex-body">
+            <span class="ex-label">Sunset</span>
+            <span class="ex-value" id="w-sunset">—</span>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <span class="ex-icon" aria-hidden="true">🌡</span>
+
+          <div class="ex-body">
+            <span class="ex-label">Pressure</span>
+            <span class="ex-value" id="w-pressure">—</span>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <span class="ex-icon" aria-hidden="true">💧</span>
+
+          <div class="ex-body">
+            <span class="ex-label">Dew Point</span>
+            <span class="ex-value" id="w-dew">—</span>
+          </div>
+        </div>
+
+      </div>
+
+      <p
+        class="last-updated"
+        id="w-updated"
+        aria-live="polite"
+      ></p>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
